@@ -1,0 +1,28 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Портфоліо</title>
+</head>
+<body>
+
+<h1>Усі портфоліо</h1>
+
+<a href="{% url 'portfolio_create' %}">Створити портфоліо</a>
+
+{% for portfolio in portfolios %}
+    <div>
+        <h2>{{ portfolio.user }}</h2>
+        <p>{{ portfolio.description }}</p>
+        <p>{{ portfolio.skills }}</p>
+
+        <a href="{% url 'portfolio_update' portfolio.pk %}">Редагувати</a>
+        <a href="{% url 'portfolio_delete' portfolio.pk %}">Видалити</a>
+    </div>
+{% empty %}
+    <p>Портфоліо поки немає.</p>
+{% endfor %}
+
+</body>
+</html>

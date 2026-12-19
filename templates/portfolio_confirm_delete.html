@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Видалення портфоліо</title>
+</head>
+<body>
+    <h1>Видалити портфоліо?</h1>
+
+    <p>Ви впевнені, що хочете видалити це портфоліо?</p>
+
+    <form method="POST">
+        {% csrf_token %}
+        <button type="submit">Так, видалити</button>
+    </form>
+
+    <a href="{% url 'portfolio_list' %}">Скасувати</a>
+</body>
+</html>

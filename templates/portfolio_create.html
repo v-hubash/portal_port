@@ -1,0 +1,27 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Створити портфоліо</title>
+</head>
+<body>
+
+    <h1>Створення портфоліо</h1>
+    <p>Заповніть інформацію про себе та свої навички.</p>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div>
+            {{ form.as_p }}
+        </div>
+
+        <button type="submit">Створити портфоліо</button>
+    </form>
+
+    <a href="{% url 'portfolio_list' %}">Повернутися до портфоліо</a>
+
+</body>
+</html>

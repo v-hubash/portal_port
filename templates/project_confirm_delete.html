@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Видалити проєкт</title>
+</head>
+<body>
+    <h1>Видалити проєкт?</h1>
+
+    <p>Ви впевнені, що хочете видалити цей проєкт?</p>
+
+    <form method="POST">
+        {% csrf_token %}
+        <button type="submit">Так, видалити</button>
+    </form>
+
+    <a href="{% url 'portfolio_list' %}">Скасувати</a>
+</body>
+</html>

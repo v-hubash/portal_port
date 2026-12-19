@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -14,11 +13,40 @@
 {% for portfolio in portfolios %}
     <div>
         <h2>{{ portfolio.user }}</h2>
+
+        {% if portfolio.photo %}
+            <img src="{{ portfolio.photo.url }}" width="150">
+        {% endif %}
+
         <p>{{ portfolio.description }}</p>
         <p>{{ portfolio.skills }}</p>
 
-        <a href="{% url 'portfolio_update' portfolio.pk %}">Редагувати</a>
-        <a href="{% url 'portfolio_delete' portfolio.pk %}">Видалити</a>
+        <a href="{% url 'portfolio_update' portfolio.pk %}">Редагувати портфоліо</a>
+        <a href="{% url 'portfolio_delete' portfolio.pk %}">Видалити портфоліо</a>
+
+        <h3>Проєкти</h3>
+
+        {% for project in portfolio.projects.all %}
+            <h4>{{ project.pr_title }}</h4>
+            <p>{{ project.pr_description }}</p>
+
+            {% if project.pr_image %}
+                <img src="{{ project.pr_image.url }}" width="150">
+            {% endif %}
+
+            <p><a href="{{ project.pr_link }}">Переглянути проєкт</a></p>
+
+            {% if project.pr_file %}
+                <a href="{{ project.pr_file.url }}">Завантажити файл</a>
+            {% endif %}
+
+            <a href="{% url 'project_update' project.pk %}">Редагувати</a>
+            <a href="{% url 'project_delete' project.pk %}">Видалити</a>
+        {% empty %}
+            <p>Проєктів поки немає.</p>
+        {% endfor %}
+
+        <a href="{% url 'project_create' portfolio.pk %}">Додати проєкт</a>
     </div>
 {% empty %}
     <p>Портфоліо поки немає.</p>

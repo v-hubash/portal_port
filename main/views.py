@@ -43,3 +43,37 @@ class PortfolioDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
 
     def test_func(self):
         return self.get_object().user == self.request.user
+    
+    
+    
+class ProjectCreateView(LoginRequiredMixin, CreateView):
+    model = UserProject
+    template_name = 'project_create.html'
+    form_class = UserProjectForm
+    success_url = reverse_lazy('portfolio_list')
+
+    def form_valid(self, form):
+        form.instance.portfolio = UserPortfolio.objects.get(
+            pk=self.kwargs['portfolio_id'],
+            user=self.request.user
+        )
+        return super().form_valid(form)
+
+
+class ProjectUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
+    model = UserProject
+    template_name = 'project_update.html'
+    form_class = UserProjectForm
+    success_url = reverse_lazy('portfolio_list')
+
+    def test_func(self):
+        return self.get_object().portfolio.user == self.request.user
+
+
+class ProjectDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
+    model = UserProject
+    template_name = 'project_confirm_delete.html'
+    success_url = reverse_lazy('portfolio_list')
+
+    def test_func(self):
+        return self.get_object().portfolio.user == self.request.user

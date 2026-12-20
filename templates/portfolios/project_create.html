@@ -1,18 +1,29 @@
-<!DOCTYPE html>
-<html lang="uk">
-<head>
-    <meta charset="UTF-8">
-    <title>Додати проєкт</title>
-</head>
-<body>
-    <h1>Додати проєкт</h1>
 
-    <form method="POST" enctype="multipart/form-data">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Додати</button>
-    </form>
+{% extends 'base.html' %}
 
-    <a href="{% url 'portfolio_list' %}">Назад</a>
-</body>
-</html>
+{% block title %}Додати проєкт{% endblock %}
+
+{% block content %}
+
+<div class="card shadow-sm mx-auto" style="max-width: 600px;">
+    <div class="card-body">
+
+        <h1 class="mb-4">Додати проєкт</h1>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+
+            <button type="submit" class="btn btn-success">
+                Додати
+            </button>
+
+            <a href="{% url 'portfolio_list' %}" class="btn btn-secondary">
+                Назад
+            </a>
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}

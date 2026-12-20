@@ -1,27 +1,31 @@
 
-<!DOCTYPE html>
-<html lang="uk">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Створити портфоліо</title>
-</head>
-<body>
+{% extends 'base.html' %}
 
-    <h1>Створення портфоліо</h1>
-    <p>Заповніть інформацію про себе та свої навички.</p>
+{% block title %}Створити портфоліо{% endblock %}
 
-    <form method="POST" enctype="multipart/form-data">
-        {% csrf_token %}
+{% block content %}
 
-        <div>
+<div class="card shadow-sm mx-auto" style="max-width: 600px;">
+    <div class="card-body">
+
+        <h1 class="mb-3">Створення портфоліо</h1>
+        <p class="text-muted">Заповніть інформацію про себе та свої навички.</p>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
             {{ form.as_p }}
-        </div>
 
-        <button type="submit">Створити портфоліо</button>
-    </form>
+            <button type="submit" class="btn btn-primary">
+                Створити портфоліо
+            </button>
 
-    <a href="{% url 'portfolio_list' %}">Повернутися до портфоліо</a>
+            <a href="{% url 'portfolio_list' %}" class="btn btn-secondary">
+                Повернутися до портфоліо
+            </a>
+        </form>
 
-</body>
-</html>
+    </div>
+</div>
+
+{% endblock %}

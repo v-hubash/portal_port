@@ -8,6 +8,7 @@ urlpatterns = [path('', views.PortfolioListView.as_view(), name='portfolio_list'
     
     path('portfolio/<int:portfolio_id>/project/create/', views.ProjectCreateView.as_view(), name='project_create'),
     path('project/<int:pk>/update/', views.ProjectUpdateView.as_view(), name='project_update'),
-    path('project/<int:pk>/delete/', views.ProjectDeleteView.as_view(), name='project_delete')
+    path('project/<int:pk>/delete/', views.ProjectDeleteView.as_view(), name='project_delete'),
+    path('project/<int:pk>/', views.ProjectDetailView.as_view(), name='project_detail')
 
 ]

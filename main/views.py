@@ -1,6 +1,6 @@
 
 from django.urls import reverse_lazy
-from django.views.generic import ListView, CreateView, UpdateView, DeleteView
+from django.views.generic import ListView, CreateView, UpdateView, DeleteView, DetailView
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 
 from .models import UserPortfolio, UserProject
@@ -77,3 +77,8 @@ class ProjectDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
 
     def test_func(self):
         return self.get_object().portfolio.user == self.request.user
+    
+class ProjectDetailView(DetailView):
+    model = UserProject
+    template_name = 'portfolios/project_detail.html'
+    context_object_name = 'project'

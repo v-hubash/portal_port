@@ -9,4 +9,4 @@ class UserPortfolioForm(forms.ModelForm):
 class UserProjectForm(forms.ModelForm):
     class Meta:
         model = UserProject
-        fields = ['pr_title', 'pr_description', 'pr_image', 'pr_link', 'pr_file']
+        fields = ['title', 'description', 'image', 'link', 'file']

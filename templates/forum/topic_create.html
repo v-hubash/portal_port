@@ -1,0 +1,258 @@
+{% extends 'base.html' %}
+
+{% block title %}Новий топік — Форум{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <!-- Хлібні крихти -->
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="{% url 'topic_create' %}">Форум</a>
+                </li>
+                {% if category %}
+                    <li class="breadcrumb-item">
+                        {% if category.get_absolute_url %}
+                            <a href="{{ category.get_absolute_url }}">{{ category.name }}</a>
+                        {% else %}
+                            {{ category.name }}
+                        {% endif %}
+                    </li>
+                {% endif %}
+                <li class="breadcrumb-item active" aria-current="page">Новий топік</li>
+            </ol>
+        </nav>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-body-tertiary py-3">
+                <h1 class="h4 mb-0">
+                    <i class="bi bi-chat-left-text me-2 text-primary"></i>Створити новий топік
+                </h1>
+            </div>
+
+            <div class="card-body p-4">
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger" role="alert">
+                            {% for error in form.non_field_errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <!-- Заголовок топіку -->
+                    <div class="mb-3">
+                        <label for="{{ form.title.id_for_label }}" class="form-label fw-semibold">
+                            Заголовок <span class="text-danger">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            name="{{ form.title.html_name }}"
+                            id="{{ form.title.id_for_label }}"
+                            value="{{ form.title.value|default:'' }}"
+                            class="form-control {% if form.title.errors %}is-invalid{% endif %}"
+                            placeholder="Коротко опишіть суть обговорення"
+                            maxlength="200"
+                            required
+                        >
+                        {% if form.title.errors %}
+                            <div class="invalid-feedback">
+                                {{ form.title.errors|join:", " }}
+                            </div>
+                        {% else %}
+                            <div class="form-text">Чіткий заголовок допомагає швидше знайти відповідь.</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Розділ / категорія -->
+                    {% if form.category %}
+                        <div class="mb-3">
+                            <label for="{{ form.category.id_for_label }}" class="form-label fw-semibold">
+                                Розділ <span class="text-danger">*</span>
+                            </label>
+                            <select
+                                name="{{ form.category.html_name }}"
+                                id="{{ form.category.id_for_label }}"
+                                class="form-select {% if form.category.errors %}is-invalid{% endif %}"
+                            >
+                                {% for value, label in form.category.field.choices %}
+                                    <option value="{{ value }}" {% if form.category.value|stringformat:"s" == value|stringformat:"s" %}selected{% endif %}>
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            {% if form.category.errors %}
+                                <div class="invalid-feedback">
+                                    {{ form.category.errors|join:", " }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+
+                    <!-- Текст першого повідомлення -->
+                    <div class="mb-3">
+                        <label for="{{ form.text.id_for_label }}" class="form-label fw-semibold">
+                            Повідомлення <span class="text-danger">*</span>
+                        </label>
+                        <textarea
+                            name="{{ form.text.html_name }}"
+                            id="{{ form.text.id_for_label }}"
+                            rows="8"
+                            class="form-control {% if form.text.errors %}is-invalid{% endif %}"
+                            placeholder="Опишіть проблему, додайте деталі, приклади або лог помилки..."
+                            required
+                        >{{ form.text.value|default:'' }}</textarea>
+                        {% if form.text.errors %}
+                            <div class="invalid-feedback">
+                                {{ form.text.errors|join:", " }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Теги (опційно) -->
+                    {% if form.tags %}
+                        <div class="mb-3">
+                            <label for="{{ form.tags.id_for_label }}" class="form-label fw-semibold">
+                                Теги
+                            </label>
+                            <input
+                                type="text"
+                                name="{{ form.tags.html_name }}"
+                                id="{{ form.tags.id_for_label }}"
+                                value="{{ form.tags.value|default:'' }}"
+                                class="form-control {% if form.tags.errors %}is-invalid{% endif %}"
+                                placeholder="Наприклад: django, forms, bootstrap"
+                            >
+                            {% if form.tags.errors %}
+                                <div class="invalid-feedback">
+                                    {{ form.tags.errors|join:", " }}
+                                </div>
+                            {% else %}
+                                <div class="form-text">Вкажіть ключові слова через кому.</div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+
+                    <!-- Вкладення / зображення (опційно) -->
+                    {% if form.image %}
+                        <div class="mb-3">
+                            <label for="{{ form.image.id_for_label }}" class="form-label fw-semibold">
+                                Зображення
+                            </label>
+                            <input
+                                type="file"
+                                name="{{ form.image.html_name }}"
+                                id="{{ form.image.id_for_label }}"
+                                accept="image/*"
+                                class="form-control {% if form.image.errors %}is-invalid{% endif %}"
+                            >
+                            {% if form.image.errors %}
+                                <div class="invalid-feedback">
+                                    {{ form.image.errors|join:", " }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+
+                    <!-- Закріплення / статус для модераторів (опційно) -->
+                    {% if form.is_pinned and perms.forum.can_pin_topic %}
+                        <div class="form-check mb-4">
+                            <input
+                                class="form-check-input"
+                                type="checkbox"
+                                name="{{ form.is_pinned.html_name }}"
+                                id="{{ form.is_pinned.id_for_label }}"
+                                {% if form.is_pinned.value %}checked{% endif %}
+                            >
+                            <label class="form-check-label" for="{{ form.is_pinned.id_for_label }}">
+                                Закріпити топік угорі розділу
+                            </label>
+                        </div>
+                    {% endif %}
+
+                    <!-- Кнопки дій -->
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
+                        <a href="{% if category and category.get_absolute_url %}{{ category.get_absolute_url }}{% else %}/{% endif %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>Скасувати
+                        </a>
+
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-outline-primary" id="previewBtn">
+                                <i class="bi bi-eye me-1"></i>Попередній перегляд
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-send me-1"></i>Опублікувати
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Блок попереднього перегляду -->
+        <div class="card shadow-sm border-0 mt-4 d-none" id="previewCard">
+            <div class="card-header bg-body-tertiary">
+                <h2 class="h6 mb-0">
+                    <i class="bi bi-eye me-1"></i>Попередній перегляд
+                </h2>
+            </div>
+            <div class="card-body">
+                <h3 class="h5" id="previewTitle"></h3>
+                <div class="text-body-secondary small mb-3" id="previewCategory"></div>
+                <div class="border-top pt-3" id="previewContent" style="white-space: pre-line;"></div>
+                <div class="mt-3 d-none" id="previewImageWrap">
+                    <img id="previewImage" src="" alt="Попередній перегляд зображення" class="img-fluid rounded" style="max-height: 360px;">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const previewBtn = document.getElementById("previewBtn");
+    const previewCard = document.getElementById("previewCard");
+    if (!previewBtn || !previewCard) return;
+
+    previewBtn.addEventListener("click", function () {
+        const titleInput = document.getElementById("{{ form.title.id_for_label }}");
+        const textInput = document.getElementById("{{ form.text.id_for_label }}");
+        const categorySelect = document.getElementById("{{ form.category.id_for_label|default:'' }}");
+        const imageInput = document.getElementById("{{ form.image.id_for_label|default:'' }}");
+
+        document.getElementById("previewTitle").textContent =
+            (titleInput && titleInput.value.trim()) || "Без заголовка";
+
+        const previewCategory = document.getElementById("previewCategory");
+        if (categorySelect && categorySelect.selectedOptions.length) {
+            previewCategory.textContent = "Розділ: " + categorySelect.selectedOptions[0].textContent.trim();
+        } else {
+            previewCategory.textContent = "";
+        }
+
+        document.getElementById("previewContent").textContent =
+            (textInput && textInput.value.trim()) || "Порожнє повідомлення";
+
+        const previewImageWrap = document.getElementById("previewImageWrap");
+        const previewImage = document.getElementById("previewImage");
+        if (imageInput && imageInput.files && imageInput.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                previewImage.src = e.target.result;
+                previewImageWrap.classList.remove("d-none");
+            };
+            reader.readAsDataURL(imageInput.files[0]);
+        } else {
+            previewImage.src = "";
+            previewImageWrap.classList.add("d-none");
+        }
+
+        previewCard.classList.remove("d-none");
+        previewCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %} Оцінки: {{ lesson.lesson_name }} {% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'diary_menu' %}">Щоденник</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ lesson.lesson_name }}</li>
+    </ol>
+</nav>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h1 class="h2 mb-2">{{ lesson.lesson_name }}</h1>
+        <p class="text-muted mb-3">
+            <i class="bi bi-calendar-event me-1"></i>{{ lesson.lesson_date|date:"d.m.Y" }}
+            <span class="mx-2">|</span>
+            <i class="bi bi-person me-1"></i>{{ lesson.lesson_teacher.get_full_name|default:lesson.lesson_teacher.username }}
+        </p>
+        {% if lesson.lesson_description %}
+        <p class="mb-0">{{ lesson.lesson_description }}</p>
+        {% endif %}
+    </div>
+</div>
+
+<h2 class="h4 mb-3">Оцінки за урок</h2>
+
+<div class="card shadow-sm">
+    {% if grades %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th scope="col">Учень</th>
+                    <th scope="col" class="text-center">Оцінка</th>
+                    <th scope="col">Коментар</th>
+                    <th scope="col">Виставлено</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for grade in grades %}
+                <tr>
+                    <td>{{ grade.student.get_full_name|default:grade.student.username }}</td>
+                    <td class="text-center">
+                        <span class="badge fs-6 {% if grade.grade >= 7 %}text-bg-success{% elif grade.grade >= 4 %}text-bg-warning{% else %}text-bg-danger{% endif %}">
+                            {{ grade.grade }}
+                        </span>
+                    </td>
+                    <td>{{ grade.comment|default:"—" }}</td>
+                    <td class="text-muted">{{ grade.created_at|date:"d.m.Y H:i" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="card-body text-center text-muted py-5">
+        <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+        За цей урок оцінок ще немає.
+    </div>
+    {% endif %}
+</div>
+
+<a href="{% url 'diary_menu' %}" class="btn btn-outline-secondary mt-4">
+    <i class="bi bi-arrow-left me-1"></i>Назад до меню
+</a>
+{% endblock %}

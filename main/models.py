@@ -11,8 +11,8 @@ class Lesson(models.Model):
         return self.lesson_name
 
 class Grade(models.Model):
-    lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE)
-    student = models.ForeignKey('auth.User', on_delete=models.CASCADE)
+    lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE, related_name='lesson_grades')
+    student = models.ForeignKey('auth.User', on_delete=models.CASCADE, related_name='student_grades')
     grade = models.IntegerField(choices=[(i, str(i)) for i in range(1, 11)])
     created_at = models.DateTimeField(auto_now_add=True)
     comment = models.TextField(blank=True, null=True)

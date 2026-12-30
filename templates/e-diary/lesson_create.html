@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %} Новий урок {% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'diary_menu' %}">Щоденник</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'teacher_diary' %}">Щоденник вчителя</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Новий урок</li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8 col-xl-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h1 class="h4 mb-0"><i class="bi bi-plus-circle me-2"></i>Створити урок</h1>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label for="lesson_name" class="form-label">Назва уроку</label>
+                        <input type="text" class="form-control" id="lesson_name" name="lesson_name"
+                               maxlength="100" placeholder="Наприклад: Алгебра. Квадратні рівняння" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="lesson_date" class="form-label">Дата уроку</label>
+                        <input type="date" class="form-control" id="lesson_date" name="lesson_date"
+                               value="{% now 'Y-m-d' %}" required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="lesson_description" class="form-label">Опис</label>
+                        <textarea class="form-control" id="lesson_description" name="lesson_description"
+                                  rows="5" placeholder="Тема, завдання, матеріали до уроку..." required></textarea>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'teacher_diary' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>Скасувати
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-1"></i>Створити урок
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

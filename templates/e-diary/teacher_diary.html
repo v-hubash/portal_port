@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %} Щоденник вчителя {% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'diary_menu' %}">Щоденник</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Щоденник вчителя</li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-4">
+    <div>
+        <h1 class="h2 mb-1">Щоденник вчителя</h1>
+        <p class="text-muted mb-0">Впишіть оцінки (1–10) у клітинки та натисніть «Зберегти». Порожні клітинки не змінюються. Наведіть курсор на оцінку, щоб побачити коментар.</p>
+    </div>
+    <div class="d-flex gap-2 flex-shrink-0">
+        <a href="{% url 'lesson_create' %}" class="btn btn-outline-primary">
+            <i class="bi bi-plus-lg me-1"></i>Додати урок
+        </a>
+        {% if lessons and rows %}
+        <button type="submit" form="gradesForm" class="btn btn-success">
+            <i class="bi bi-check-lg me-1"></i>Зберегти
+        </button>
+        {% endif %}
+    </div>
+</div>
+
+{% if messages %}
+{% for message in messages %}
+<div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+    {{ message }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрити"></button>
+</div>
+{% endfor %}
+{% endif %}
+
+{% if lessons %}
+<form method="post" id="gradesForm">
+    {% csrf_token %}
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle text-center mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col" class="text-start bg-body-tertiary" style="position: sticky; left: 0; min-width: 200px;">Учень</th>
+                        {% for lesson in lessons %}
+                        <th scope="col" style="min-width: 110px;">
+                            <div class="fw-semibold">{{ lesson.lesson_name }}</div>
+                            <small class="text-muted fw-normal">{{ lesson.lesson_date|date:"d.m.Y" }}</small>
+                        </th>
+                        {% endfor %}
+                        <th scope="col" style="min-width: 100px;">Середній бал</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                    <tr>
+                        <th scope="row" class="text-start fw-normal bg-body" style="position: sticky; left: 0;">
+                            {{ row.student.get_full_name|default:row.student.username }}
+                        </th>
+                        {% for cell in row.cells %}
+                        <td class="p-1">
+                            <input type="number" min="1" max="10" step="1"
+                                   class="form-control form-control-sm text-center mx-auto"
+                                   style="width: 70px;"
+                                   name="grade_{{ row.student.id }}_{{ cell.lesson_id }}"
+                                   value="{% if cell.grade %}{{ cell.grade.grade }}{% endif %}"
+                                   {% if cell.grade.comment %}title="{{ cell.grade.comment }}"{% endif %}>
+                        </td>
+                        {% endfor %}
+                        <td class="fw-semibold">{{ row.average|default_if_none:"—" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="{{ lessons|length|add:2 }}" class="text-muted py-4">
+                            Студентів у системі поки немає.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between mt-4">
+        <a href="{% url 'diary_menu' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Назад до меню
+        </a>
+        {% if rows %}
+        <button type="submit" class="btn btn-success">
+            <i class="bi bi-check-lg me-1"></i>Зберегти
+        </button>
+        {% endif %}
+    </div>
+</form>
+{% else %}
+<div class="card shadow-sm">
+    <div class="card-body text-center text-muted py-5">
+        <i class="bi bi-journal-x fs-1 d-block mb-2"></i>
+        У вас поки немає уроків. Натисніть «Додати урок», щоб створити перший.
+    </div>
+</div>
+
+<a href="{% url 'diary_menu' %}" class="btn btn-outline-secondary mt-4">
+    <i class="bi bi-arrow-left me-1"></i>Назад до меню
+</a>
+{% endif %}
+{% endblock %}

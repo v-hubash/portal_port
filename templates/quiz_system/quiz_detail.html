@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}{{ quiz.title }}{% endblock %}
+{% block content %}
+<a href="{% url 'quiz_list' %}">← До тестів</a>
+<h1 class="mt-3">{{ quiz.title }}</h1>
+<p>{{ quiz.description|linebreaksbr }}</p>
+<p>Автор: {{ quiz.author }} · {{ quiz.get_display_mode_display }} · Максимум: {{ quiz.max_score }} балів</p>
+{% if quiz.time_per_question_seconds %}<p>Час на запитання: {{ quiz.time_per_question_seconds }} с</p>{% endif %}
+{% if quiz.max_attempts %}<p>Максимальна кількість спроб: {{ quiz.max_attempts }}</p>{% endif %}
+{% if not quiz.is_published %}<p class="alert alert-warning">Чернетка: пройти тест можна після публікації.</p>{% endif %}
+{% if quiz.is_published %}
+  <label for="share-link" class="form-label">Посилання на тест</label>
+  <input id="share-link" class="form-control mb-3" readonly value="{{ request.scheme }}://{{ request.get_host }}{% url 'quiz_detail' quiz.uid %}" onclick="this.select()">
+  {% if user.is_authenticated %}<form method="post" action="{% url 'quiz_start' quiz.uid %}">{% csrf_token %}<button class="btn btn-primary">Почати або продовжити тест</button></form>
+  {% else %}<a href="{% url 'login' %}?next={{ request.path|urlencode }}">Увійти, щоб пройти тест</a>{% endif %}
+{% endif %}
+{% if user == quiz.author %}<p class="mt-3"><a class="btn btn-outline-primary" href="{% url 'quiz_edit' quiz.uid %}">Редагувати</a> <a class="btn btn-outline-secondary" href="{% url 'quiz_review' quiz.uid %}">Перевірити відповіді</a></p>{% endif %}
+{% endblock %}

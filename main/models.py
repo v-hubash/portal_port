@@ -12,6 +12,7 @@ class Quiz(models.Model):
         ONE_BY_ONE = "one_by_one", "По одному запитанню"
 
     class AccessMode(models.TextChoices):
+        PUBLIC = "public", "Публічний"
         PRIVATE = "private", "Приватний"
         LINK = "link", "Доступ за посиланням"
 
@@ -65,7 +66,7 @@ class Question(models.Model):
     text = models.TextField(verbose_name="Текст запитання")
     explanation = models.TextField(blank=True, verbose_name="Пояснення відповіді")
     order = models.PositiveIntegerField(default=1, verbose_name="Порядок запитання")
-    weight = models.DecimalField(max_digits=8, decimal_places=2, default=Decimal("1.00"), verbose_name="Вага запитання")
+    weight = models.DecimalField(max_digits=8, decimal_places=2, default=Decimal("1.00"), verbose_name="Бали за відповідь")
     case_sensitive = models.BooleanField(default=False, verbose_name="Враховувати регістр літер")
 
     class Meta:
@@ -125,6 +126,8 @@ class QuizAttempt(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="quiz_attempts")
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.IN_PROGRESS)
     started_at = models.DateTimeField(auto_now_add=True)
+    current_question_index = models.PositiveIntegerField(default=0)
+    question_started_at = models.DateTimeField(null=True, blank=True)
     completed_at = models.DateTimeField(null=True, blank=True)
     duration_seconds = models.PositiveIntegerField(null=True, blank=True, verbose_name="Тривалість проходження")
     max_score_snapshot = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
@@ -155,7 +158,7 @@ class AttemptAnswer(models.Model):
     selected_options = models.ManyToManyField(AnswerOption, blank=True, related_name="selected_in_attempts")
     text_answer = models.TextField(blank=True, verbose_name="Текстова відповідь")
     question_weight_snapshot = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
-    earned_weight = models.DecimalField(max_digits=8, decimal_places=2, default=Decimal("0.00"), verbose_name="Зарахована вага")
+    earned_weight = models.DecimalField(max_digits=8, decimal_places=2, default=Decimal("0.00"), verbose_name="Зараховані бали")
     is_correct = models.BooleanField(null=True, blank=True, verbose_name="Чи правильна відповідь")
     review_status = models.CharField(max_length=20, choices=ReviewStatus.choices, default=ReviewStatus.AUTO_CHECKED)
     feedback = models.TextField(blank=True, verbose_name="Коментар до відповіді")

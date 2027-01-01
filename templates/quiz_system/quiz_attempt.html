@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Проходження: {{ attempt.quiz.title }}{% endblock %}
+{% block content %}
+<h1>{{ attempt.quiz.title }}</h1>
+{% if one_by_one %}<p>Запитання {{ question_number }} із {{ question_count }}</p>{% endif %}
+{% if seconds_left != None %}<p class="alert alert-info">Залишилося: <span id="timer"></span> с</p>{% endif %}
+<form method="post" id="attempt-form">{% csrf_token %}
+{% if one_by_one %}<input type="hidden" name="question_index" value="{{ attempt.current_question_index }}">{% endif %}
+{% for question in questions %}
+<fieldset class="card mb-3"><div class="card-body"><legend class="h5">{{ question.text }}</legend>
+  {% if question.question_type == 'short_text' %}<input class="form-control" name="answer_{{ question.pk }}" maxlength="10000">
+  {% elif question.question_type == 'long_text' %}<textarea class="form-control" name="answer_{{ question.pk }}" maxlength="10000"></textarea>
+  {% else %}{% for option in question.options.all %}<div class="form-check">
+    <input class="form-check-input" id="option-{{ option.pk }}" type="{% if question.question_type == 'multiple_choice' %}checkbox{% else %}radio{% endif %}" name="answer_{{ question.pk }}" value="{{ option.pk }}">
+    <label class="form-check-label" for="option-{{ option.pk }}">{{ option.text }}</label>
+  </div>{% endfor %}{% endif %}
+</div></fieldset>
+{% endfor %}
+<button class="btn btn-primary">{% if one_by_one and question_number < question_count %}Далі{% else %}Завершити{% endif %}</button>
+</form>
+{% if seconds_left != None %}
+{{ seconds_left|json_script:'seconds-left' }}
+<script>
+const seconds = JSON.parse(document.getElementById('seconds-left').textContent);
+const end = Date.now() + seconds * 1000;
+const timer = document.getElementById('timer');
+function tick() { const left = Math.max(0, Math.ceil((end - Date.now()) / 1000)); timer.textContent = left; if (!left) { window.location.reload(); } }
+tick(); setInterval(tick, 250);
+setTimeout(() => document.getElementById('attempt-form').requestSubmit(), Math.max(0, seconds * 1000 - 250));
+</script>
+{% endif %}
+{% endblock %}

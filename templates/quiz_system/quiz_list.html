@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Тести{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1>Тести</h1>
+  {% if user.is_authenticated %}<a class="btn btn-primary" href="{% url 'quiz_create' %}">Створити тест</a>{% endif %}
+</div>
+<p>Тут показані публічні тести та твої власні. Приватні тести інших авторів можна відкрити за посиланням.</p>
+{% for quiz in quiz_list %}
+<article class="card mb-3"><div class="card-body">
+  <h2 class="h5"><a href="{% url 'quiz_detail' quiz.uid %}">{{ quiz.title }}</a></h2>
+  <p>{{ quiz.description|truncatechars:180 }}</p>
+  <small>Автор: {{ quiz.author }} · {% if not quiz.is_published %}Чернетка{% elif quiz.access_mode == 'public' %}Публічний{% else %}За посиланням{% endif %}</small>
+</div></article>
+{% empty %}<p>Поки що тестів немає.</p>{% endfor %}
+{% endblock %}

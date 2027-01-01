@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Перевірка: {{ quiz.title }}{% endblock %}
+{% block content %}
+<h1>Перевірка відповідей: {{ quiz.title }}</h1>
+<p><a href="{% url 'quiz_detail' quiz.uid %}">← До тесту</a></p>
+{% for answer in answers %}
+<article class="card mb-3"><div class="card-body">
+  {% if quiz.identity_mode == 'admin_only' %}<p>Учасник: {{ answer.attempt.user }}</p>{% endif %}
+  <h2 class="h5">{{ answer.question.text }}</h2>
+  <p>{{ answer.text_answer|linebreaksbr }}</p>
+  <form method="post">{% csrf_token %}
+    <input type="hidden" name="answer_id" value="{{ answer.pk }}">
+    <label>Бали за відповідь (від 0 до {{ answer.question_weight_snapshot }})
+      <input class="form-control" type="number" name="earned_weight" min="0" max="{{ answer.question_weight_snapshot|stringformat:'f' }}" step="0.01" required>
+    </label>
+    <label class="d-block mt-2">Коментар<textarea class="form-control" name="feedback" maxlength="10000"></textarea></label>
+    <button class="btn btn-primary mt-2">Зберегти оцінку</button>
+  </form>
+</div></article>
+{% empty %}<p>Відповідей на перевірку немає.</p>{% endfor %}
+{% endblock %}

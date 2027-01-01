@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}{% if quiz %}Редагування{% else %}Створення{% endif %} тесту{% endblock %}
+{% block content %}
+<h1>{% if quiz %}Редагування{% else %}Створення{% endif %} тесту</h1>
+<p>Приватний тест доступний за посиланням, публічний — також у загальному списку. Чернетку бачить тільки автор.</p>
+<form method="post" id="quiz-editor">{% csrf_token %}
+  {{ form.as_p }}
+  <h2 class="h4 mt-4">Запитання</h2>
+  <div id="questions"></div>
+  <button type="button" class="btn btn-outline-primary" id="add-question">Додати запитання</button>
+  <button type="submit" class="btn btn-primary">Зберегти тест</button>
+</form>
+{{ initial_questions|json_script:'initial-questions' }}
+<script>
+const editor = document.getElementById('quiz-editor');
+const questionList = document.getElementById('questions');
+const raw = JSON.parse(document.getElementById('initial-questions').textContent);
+const types = [['single_choice','Одна правильна відповідь'], ['multiple_choice','Кілька правильних відповідей'], ['true_false','Так / ні'], ['short_text','Коротка текстова відповідь'], ['long_text','Розгорнута відповідь']];
+
+function makeInput(tag, className, value) {
+  const el = document.createElement(tag); el.className = className; el.value = value || ''; return el;
+}
+function addOption(container, item = {}) {
+  const row = document.createElement('div'); row.className = 'd-flex gap-2 mb-2';
+  const correct = document.createElement('input'); correct.type = 'checkbox'; correct.className = 'option-correct'; correct.checked = item.is_correct === true; correct.title = 'Правильна відповідь';
+  const text = makeInput('input', 'form-control option-text', item.text); text.placeholder = 'Варіант відповіді'; text.maxLength = 500;
+  const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'btn btn-outline-danger'; remove.textContent = '×'; remove.onclick = () => row.remove();
+  row.append(correct, text, remove); container.append(row);
+}
+function addQuestion(item = {}) {
+  const card = document.createElement('section'); card.className = 'card card-body mb-3';
+  const heading = document.createElement('div'); heading.className = 'd-flex justify-content-between';
+  const title = document.createElement('h3'); title.className = 'h5'; title.textContent = 'Запитання';
+  const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'btn btn-outline-danger'; remove.textContent = 'Видалити'; remove.onclick = () => card.remove(); heading.append(title, remove);
+  const text = makeInput('textarea', 'form-control question-text my-2', item.text); text.placeholder = 'Текст запитання';
+  const type = document.createElement('select'); type.className = 'form-select question-type mb-2';
+  for (const [value, label] of types) { const opt = document.createElement('option'); opt.value = value; opt.textContent = label; type.append(opt); }
+  type.value = item.question_type || 'single_choice';
+  const weight = makeInput('input', 'form-control question-weight mb-2', item.weight || '1'); weight.type = 'number'; weight.step = '0.01'; weight.min = '0.01'; weight.placeholder = 'Вага запитання';
+  const optionsBlock = document.createElement('div'); optionsBlock.className = 'options-block';
+  const hint = document.createElement('p'); hint.textContent = 'Познач правильні варіанти:';
+  const options = document.createElement('div'); options.className = 'option-list';
+  const add = document.createElement('button'); add.type = 'button'; add.className = 'btn btn-outline-secondary mb-2'; add.textContent = 'Додати варіант'; add.onclick = () => addOption(options);
+  optionsBlock.append(hint, options, add);
+  const acceptedBlock = document.createElement('div'); acceptedBlock.className = 'accepted-block mb-2';
+  const acceptedLabel = document.createElement('label'); acceptedLabel.textContent = 'Допустимі відповіді, кожна з нового рядка';
+  const accepted = makeInput('textarea', 'form-control accepted-text', (item.accepted_answers || []).join('\n'));
+  const sensitiveLabel = document.createElement('label'); sensitiveLabel.className = 'mt-2';
+  const sensitive = document.createElement('input'); sensitive.type = 'checkbox'; sensitive.className = 'case-sensitive'; sensitive.checked = item.case_sensitive === true; sensitiveLabel.append(sensitive, ' Враховувати регістр літер');
+  acceptedBlock.append(acceptedLabel, accepted, sensitiveLabel);
+  const explain = makeInput('textarea', 'form-control question-explanation mt-2', item.explanation); explain.placeholder = 'Пояснення (необов’язково)';
+  const hintLong = document.createElement('p'); hintLong.className = 'long-hint'; hintLong.textContent = 'Розгорнуту відповідь потрібно перевіряти вручну.';
+  function update() { const choices = ['single_choice','multiple_choice','true_false'].includes(type.value); optionsBlock.hidden = !choices; acceptedBlock.hidden = type.value !== 'short_text'; hintLong.hidden = type.value !== 'long_text'; }
+  type.addEventListener('change', update); card.append(heading,text,type,weight,optionsBlock,acceptedBlock,hintLong,explain); questionList.append(card);
+  if (Array.isArray(item.options) && item.options.length) item.options.forEach(o => addOption(options,o)); else { addOption(options); addOption(options); }
+  update();
+}
+document.getElementById('add-question').onclick = () => addQuestion();
+if (Array.isArray(raw)) raw.forEach(q => addQuestion(q));
+const mode = document.getElementById('id_display_mode'), timer = document.getElementById('id_time_per_question_seconds');
+function updateTimer() { timer.disabled = mode.value !== 'one_by_one'; if (timer.disabled) timer.value = ''; }
+mode.addEventListener('change', updateTimer); updateTimer();
+editor.addEventListener('submit', () => {
+  const result = Array.from(questionList.children).map(card => ({
+    text: card.querySelector('.question-text').value, question_type: card.querySelector('.question-type').value,
+    weight: card.querySelector('.question-weight').value, explanation: card.querySelector('.question-explanation').value,
+    case_sensitive: card.querySelector('.case-sensitive').checked,
+    options: Array.from(card.querySelectorAll('.option-list > div')).map(row => ({text: row.querySelector('.option-text').value, is_correct: row.querySelector('.option-correct').checked})),
+    accepted_answers: card.querySelector('.accepted-text').value.split('\n').map(s => s.trim()).filter(Boolean)
+  }));
+  document.getElementById('id_questions_json').value = JSON.stringify(result);
+});
+</script>
+{% endblock %}

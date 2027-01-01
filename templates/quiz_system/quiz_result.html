@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Результат{% endblock %}
+{% block content %}
+<h1>Результат: {{ attempt.quiz.title }}</h1>
+{% if attempt.status == 'pending_review' %}
+<p class="alert alert-info">Розгорнуті відповіді потребують перевірки. Поточні бали ще не остаточні.</p>
+{% endif %}
+<p>Набрано: {{ attempt.score }} із {{ attempt.max_score_snapshot }} балів.</p>
+{% for answer in attempt.answers.all %}
+<article class="card mb-3"><div class="card-body">
+  <h2 class="h5">{{ answer.question.text }}</h2>
+  {% if answer.text_answer %}<p>Твоя відповідь: {{ answer.text_answer }}</p>{% endif %}
+  {% for option in answer.selected_options.all %}<p>Твоя відповідь: {{ option.text }}</p>{% endfor %}
+  {% if answer.review_status == 'pending' %}<p>Очікує перевірки</p>{% else %}<p>Бали за запитання: {{ answer.earned_weight }} із {{ answer.question_weight_snapshot }}</p>{% endif %}
+  {% if answer.feedback %}<p>Коментар: {{ answer.feedback }}</p>{% endif %}
+  {% if answer.question.explanation %}<p>Пояснення: {{ answer.question.explanation }}</p>{% endif %}
+</div></article>
+{% endfor %}
+<a href="{% url 'quiz_detail' attempt.quiz.uid %}">Повернутися до тесту</a>
+{% endblock %}

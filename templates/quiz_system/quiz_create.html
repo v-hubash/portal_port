@@ -1,0 +1,1084 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Створення тесту{% endblock %}
+
+{% block content %}
+
+<style>
+    .quiz-builder {
+        max-width: 1150px;
+        margin: 0 auto;
+        color: #253047;
+    }
+
+    .quiz-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .quiz-header h2 {
+        font-weight: 750;
+        letter-spacing: -1px;
+        margin-bottom: 5px;
+    }
+
+    .quiz-subtitle {
+        color: #7b8497;
+        font-size: 14px;
+    }
+
+    .quiz-card {
+        background: #fff;
+        border: 1px solid #e9edf3;
+        border-radius: 15px;
+        padding: 24px;
+        margin-bottom: 20px;
+        box-shadow: 0 3px 15px rgba(20, 35, 70, 0.035);
+    }
+
+    .section-title {
+        font-size: 17px;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    .section-description {
+        color: #8490a3;
+        font-size: 13px;
+        margin-top: -14px;
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        font-size: 13px;
+        font-weight: 650;
+        color: #48536a;
+        margin-bottom: 7px;
+    }
+
+    .form-control,
+    .form-select {
+        border-color: #e0e5ed;
+        border-radius: 9px;
+        padding: 10px 12px;
+        font-size: 14px;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #7186ee;
+        box-shadow: 0 0 0 3px rgba(113, 134, 238, 0.12);
+    }
+
+    textarea.form-control {
+        resize: vertical;
+    }
+
+    .question-card {
+        border: 1px solid #e5e9f1;
+        border-radius: 13px;
+        padding: 20px;
+        margin-bottom: 16px;
+        background: #fff;
+        transition: border-color 0.2s;
+    }
+
+    .question-card:hover {
+        border-color: #cbd3ef;
+    }
+
+    .question-number {
+        width: 32px;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #eef0ff;
+        color: #5969d9;
+        font-weight: 750;
+        border-radius: 9px;
+        margin-right: 9px;
+    }
+
+    .question-heading {
+        font-weight: 700;
+        font-size: 15px;
+    }
+
+    .question-divider {
+        border-top: 1px solid #edf0f5;
+        margin: 18px 0;
+    }
+
+    .option-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .option-row .form-control {
+        flex: 1;
+    }
+
+    .option-correct {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        min-width: 38px;
+        height: 38px;
+        border: 1px solid #e0e5ed;
+        border-radius: 9px;
+    }
+
+    .option-correct input {
+        cursor: pointer;
+    }
+
+    .option-hint {
+        color: #8993a5;
+        font-size: 12px;
+        margin-top: 10px;
+    }
+
+    .add-option-btn {
+        color: #5969d9;
+        border: 1px dashed #aab4e9;
+        background: #f8f8ff;
+        border-radius: 8px;
+        font-size: 13px;
+        padding: 8px 13px;
+    }
+
+    .add-option-btn:hover {
+        background: #efefff;
+    }
+
+    .add-question-btn {
+        width: 100%;
+        border: 1px dashed #aab4e9;
+        background: #f8f8ff;
+        color: #5969d9;
+        font-weight: 650;
+        border-radius: 12px;
+        padding: 15px;
+        transition: 0.2s;
+    }
+
+    .add-question-btn:hover {
+        background: #efefff;
+        border-color: #7585e8;
+    }
+
+    .settings-card {
+        position: sticky;
+        top: 20px;
+    }
+
+    .settings-icon {
+        width: 35px;
+        height: 35px;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 9px;
+        background: #eef0ff;
+        color: #5969d9;
+        margin-right: 9px;
+    }
+
+    .form-switch .form-check-input {
+        width: 38px;
+        height: 20px;
+        cursor: pointer;
+    }
+
+    .form-switch .form-check-input:checked {
+        background-color: #5969d9;
+        border-color: #5969d9;
+    }
+
+    .publish-note {
+        background: #f7f8ff;
+        border: 1px solid #e8eaff;
+        padding: 12px;
+        border-radius: 9px;
+        color: #737e99;
+        font-size: 12px;
+    }
+
+    .save-btn {
+        background: #5969d9;
+        border: none;
+        color: #fff;
+        border-radius: 9px;
+        padding: 11px 20px;
+        font-weight: 650;
+    }
+
+    .save-btn:hover {
+        background: #4656c4;
+        color: #fff;
+    }
+
+    .remove-question-btn {
+        color: #dc6262;
+        border: none;
+        background: transparent;
+        font-size: 13px;
+    }
+
+    .remove-question-btn:hover {
+        color: #b83232;
+    }
+
+    .small-muted {
+        font-size: 12px;
+        color: #929bad;
+    }
+
+    @media (max-width: 768px) {
+        .quiz-card {
+            padding: 17px;
+        }
+
+        .settings-card {
+            position: static;
+        }
+
+        .quiz-header h2 {
+            font-size: 23px;
+        }
+    }
+</style>
+
+
+<div class="quiz-builder">
+
+    <!-- Заголовок сторінки -->
+    <div class="quiz-header">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="badge text-bg-light border">
+                    <i class="bi bi-pencil-square me-1"></i>
+                    Конструктор тестів
+                </span>
+            </div>
+
+            <h2>Створення тесту</h2>
+            <div class="quiz-subtitle">
+                Налаштуй тест, додай запитання та визнач умови проходження.
+            </div>
+        </div>
+    </div>
+
+
+    <form method="POST" id="quizForm">
+        {% csrf_token %}
+
+        <input type="hidden" name="questions_json" id="questionsJson">
+
+
+        <div class="row g-4">
+
+            <!-- Ліва колонка -->
+            <div class="col-lg-8">
+
+                <!-- Основна інформація -->
+                <div class="quiz-card">
+
+                    <div class="section-title">
+                        <i class="bi bi-card-heading me-2 text-primary"></i>
+                        Основна інформація
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Назва тесту *</label>
+                        <input
+                            type="text"
+                            name="title"
+                            class="form-control"
+                            placeholder="Наприклад: Підсумковий тест з математики"
+                            maxlength="255"
+                            required
+                        >
+                    </div>
+
+                    <div>
+                        <label class="form-label">Опис тесту</label>
+                        <textarea
+                            name="description"
+                            class="form-control"
+                            rows="3"
+                            placeholder="Коротко опиши, що перевіряє цей тест..."
+                        ></textarea>
+                    </div>
+
+                </div>
+
+
+                <!-- Запитання -->
+                <div class="quiz-card">
+
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="section-title mb-0">
+                            <i class="bi bi-list-check me-2 text-primary"></i>
+                            Запитання
+                        </div>
+
+                        <span class="badge bg-light text-dark border" id="questionCount">
+                            0 запитань
+                        </span>
+                    </div>
+
+                    <p class="section-description">
+                        Додай запитання та налаштуй правильні відповіді.
+                    </p>
+
+                    <div id="questionList"></div>
+
+                    <button
+                        type="button"
+                        class="add-question-btn"
+                        id="addQuestionBtn"
+                    >
+                        <i class="bi bi-plus-circle me-2"></i>
+                        Додати запитання
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- Права колонка -->
+            <div class="col-lg-4">
+
+                <div class="settings-card">
+
+                    <!-- Оцінювання -->
+                    <div class="quiz-card">
+
+                        <div class="section-title">
+                            <span class="settings-icon">
+                                <i class="bi bi-award"></i>
+                            </span>
+                            Оцінювання
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Максимальна кількість балів
+                            </label>
+
+                            <input
+                                type="number"
+                                name="max_score"
+                                class="form-control"
+                                min="0.01"
+                                step="0.01"
+                                value="100"
+                                required
+                            >
+
+                            <div class="small-muted mt-1">
+                                Максимальний результат за весь тест.
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="form-label">
+                                Кількість спроб
+                            </label>
+
+                            <input
+                                type="number"
+                                name="max_attempts"
+                                class="form-control"
+                                min="1"
+                                placeholder="Без обмежень"
+                            >
+
+                            <div class="small-muted mt-1">
+                                Залиш порожнім, щоб дозволити необмежену кількість спроб.
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <!-- Формат проходження -->
+                    <div class="quiz-card">
+
+                        <div class="section-title">
+                            <span class="settings-icon">
+                                <i class="bi bi-layout-text-window"></i>
+                            </span>
+                            Проходження
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Відображення запитань</label>
+
+                            <select
+                                name="display_mode"
+                                id="displayMode"
+                                class="form-select"
+                            >
+                                <option value="all_at_once">
+                                    Усі запитання на одній сторінці
+                                </option>
+
+                                <option value="one_by_one">
+                                    По одному запитанню
+                                </option>
+                            </select>
+                        </div>
+
+                        <div id="timerBox" class="d-none">
+                            <label class="form-label">
+                                Час на одне запитання
+                            </label>
+
+                            <div class="input-group">
+                                <input
+                                    type="number"
+                                    name="time_per_question_seconds"
+                                    id="questionTimer"
+                                    class="form-control"
+                                    min="1"
+                                    placeholder="60"
+                                    disabled
+                                >
+                                <span class="input-group-text">сек.</span>
+                            </div>
+
+                            <div class="small-muted mt-1">
+                                Таймер діє окремо для кожного запитання.
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <!-- Доступ та конфіденційність -->
+                    <div class="quiz-card">
+
+                        <div class="section-title">
+                            <span class="settings-icon">
+                                <i class="bi bi-shield-lock"></i>
+                            </span>
+                            Доступ до тесту
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Тип доступу</label>
+
+                            <select name="access_mode" class="form-select">
+                                <option value="private">Приватний</option>
+                                <option value="link">Доступ за посиланням</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="form-label">Ідентифікація учасників</label>
+
+                            <select name="identity_mode" class="form-select">
+                                <option value="anonymous">
+                                    Анонімне проходження
+                                </option>
+
+                                <option value="admin_only">
+                                    Особу та відповіді бачить лише адміністратор
+                                </option>
+                            </select>
+                        </div>
+
+                    </div>
+
+
+                    <!-- Публікація -->
+                    <div class="quiz-card">
+
+                        <div class="section-title">
+                            <span class="settings-icon">
+                                <i class="bi bi-globe"></i>
+                            </span>
+                            Публікація
+                        </div>
+
+                        <div class="form-check form-switch mb-3">
+                            <input
+                                class="form-check-input"
+                                type="checkbox"
+                                role="switch"
+                                name="is_published"
+                                value="1"
+                                id="publishSwitch"
+                            >
+
+                            <label
+                                class="form-check-label fw-semibold"
+                                for="publishSwitch"
+                            >
+                                Опублікувати тест
+                            </label>
+                        </div>
+
+                        <div class="publish-note">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Неопублікований тест залишиться чернеткою.
+                            Його можна буде опублікувати пізніше.
+                        </div>
+
+                    </div>
+
+
+                    <!-- Кнопка створення -->
+                    <button
+                        type="submit"
+                        class="save-btn w-100"
+                    >
+                        <i class="bi bi-check2-circle me-2"></i>
+                        Створити тест
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+    </form>
+
+</div>
+
+
+<!-- Шаблон запитання -->
+<template id="questionTemplate">
+
+    <div class="question-card" data-index="__INDEX__">
+
+        <div class="d-flex justify-content-between align-items-center">
+
+            <div class="d-flex align-items-center">
+                <span class="question-number question-number-label">
+                    1
+                </span>
+
+                <span class="question-heading">
+                    Запитання
+                </span>
+            </div>
+
+            <button
+                type="button"
+                class="remove-question-btn"
+                data-action="remove-question"
+            >
+                <i class="bi bi-trash3 me-1"></i>
+                Видалити
+            </button>
+
+        </div>
+
+
+        <div class="question-divider"></div>
+
+
+        <div class="mb-3">
+            <label class="form-label">Текст запитання *</label>
+
+            <textarea
+                class="form-control question-text"
+                rows="2"
+                placeholder="Введи текст запитання..."
+                required
+            ></textarea>
+        </div>
+
+
+        <div class="row g-3 mb-3">
+
+            <div class="col-md-8">
+                <label class="form-label">Тип запитання</label>
+
+                <select class="form-select question-type">
+                    <option value="single_choice">
+                        Одна правильна відповідь
+                    </option>
+
+                    <option value="multiple_choice">
+                        Декілька правильних відповідей
+                    </option>
+
+                    <option value="true_false">
+                        Так / Ні
+                    </option>
+
+                    <option value="short_text">
+                        Коротка текстова відповідь
+                    </option>
+
+                    <option value="long_text">
+                        Розгорнута текстова відповідь
+                    </option>
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Вага запитання</label>
+
+                <input
+                    type="number"
+                    class="form-control question-weight"
+                    min="0.01"
+                    step="0.01"
+                    value="1"
+                >
+            </div>
+
+        </div>
+
+
+        <!-- Варіанти відповідей -->
+        <div class="answer-options-block">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+
+                <div>
+                    <label class="form-label mb-0">
+                        Варіанти відповідей
+                    </label>
+
+                    <div class="small-muted">
+                        Познач правильну відповідь.
+                    </div>
+                </div>
+
+                <button
+                    type="button"
+                    class="add-option-btn"
+                    data-action="add-option"
+                >
+                    <i class="bi bi-plus-lg me-1"></i>
+                    Додати варіант
+                </button>
+
+            </div>
+
+            <div class="option-list"></div>
+
+            <div class="option-hint">
+                <i class="bi bi-lightbulb me-1"></i>
+                Для декількох правильних відповідей можна вибрати кілька варіантів.
+            </div>
+
+        </div>
+
+
+        <!-- Допустимі текстові відповіді -->
+        <div class="accepted-answer-block d-none">
+
+            <label class="form-label">
+                Допустимі відповіді
+            </label>
+
+            <div class="small-muted mb-3">
+                Додай відповіді, які система буде вважати правильними.
+            </div>
+
+            <div class="accepted-list"></div>
+
+            <button
+                type="button"
+                class="add-option-btn mt-2"
+                data-action="add-accepted"
+            >
+                <i class="bi bi-plus-lg me-1"></i>
+                Додати допустиму відповідь
+            </button>
+
+            <div class="form-check mt-3">
+                <input
+                    class="form-check-input case-sensitive"
+                    type="checkbox"
+                >
+
+                <label class="form-check-label small">
+                    Враховувати регістр літер
+                </label>
+            </div>
+
+        </div>
+
+
+        <!-- Розгорнута відповідь -->
+        <div class="long-answer-note d-none">
+
+            <div class="alert alert-light border mb-0 small">
+                <i class="bi bi-info-circle me-1"></i>
+                Відповіді на це запитання потрібно буде перевіряти вручну.
+            </div>
+
+        </div>
+
+
+        <div class="question-divider"></div>
+
+
+        <div>
+            <label class="form-label">
+                Пояснення відповіді
+            </label>
+
+            <textarea
+                class="form-control question-explanation"
+                rows="2"
+                placeholder="Пояснення, яке можна показати після проходження тесту..."
+            ></textarea>
+        </div>
+
+    </div>
+
+</template>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const questionList = document.getElementById("questionList");
+    const questionTemplate = document.getElementById("questionTemplate");
+    const questionCount = document.getElementById("questionCount");
+    const addQuestionBtn = document.getElementById("addQuestionBtn");
+
+    const displayMode = document.getElementById("displayMode");
+    const timerBox = document.getElementById("timerBox");
+    const questionTimer = document.getElementById("questionTimer");
+
+    const quizForm = document.getElementById("quizForm");
+    const questionsJson = document.getElementById("questionsJson");
+
+    let questionCounter = 0;
+
+
+    // Оновлення кількості та нумерації запитань
+    function updateQuestionNumbers() {
+        const cards = questionList.querySelectorAll(".question-card");
+
+        cards.forEach((card, index) => {
+            card.querySelector(".question-number-label").textContent = index + 1;
+        });
+
+        questionCount.textContent = `${cards.length} запитань`;
+    }
+
+
+    // Додавання одного варіанта відповіді
+    function addOption(card, value = "") {
+        const questionIndex = card.dataset.index;
+        const optionList = card.querySelector(".option-list");
+
+        const row = document.createElement("div");
+        row.className = "option-row";
+
+        const correctWrapper = document.createElement("div");
+        correctWrapper.className = "option-correct";
+
+        const correctInput = document.createElement("input");
+        correctInput.className = "form-check-input correct-option";
+
+        const currentType = card.querySelector(".question-type").value;
+
+        correctInput.type =
+            currentType === "multiple_choice" ? "checkbox" : "radio";
+
+        correctInput.name = `correct_${questionIndex}`;
+        correctInput.value = optionList.children.length;
+
+        correctWrapper.appendChild(correctInput);
+
+        const textInput = document.createElement("input");
+        textInput.type = "text";
+        textInput.className = "form-control option-text";
+        textInput.placeholder = "Варіант відповіді";
+        textInput.value = value;
+        textInput.maxLength = 500;
+
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "btn btn-light border";
+        removeBtn.innerHTML = '<i class="bi bi-x-lg"></i>';
+        removeBtn.title = "Видалити варіант";
+
+        removeBtn.addEventListener("click", function () {
+            row.remove();
+
+            Array.from(optionList.children).forEach((item, index) => {
+                item.querySelector(".correct-option").value = index;
+            });
+        });
+
+        row.append(correctWrapper, textInput, removeBtn);
+        optionList.appendChild(row);
+    }
+
+
+    // Додавання допустимої текстової відповіді
+    function addAcceptedAnswer(card, value = "") {
+        const acceptedList = card.querySelector(".accepted-list");
+
+        const row = document.createElement("div");
+        row.className = "option-row";
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "form-control accepted-text";
+        input.placeholder = "Допустима відповідь";
+        input.value = value;
+
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "btn btn-light border";
+        removeBtn.innerHTML = '<i class="bi bi-x-lg"></i>';
+
+        removeBtn.addEventListener("click", function () {
+            row.remove();
+        });
+
+        row.append(input, removeBtn);
+        acceptedList.appendChild(row);
+    }
+
+
+    // Відображення полів залежно від типу запитання
+    function updateQuestionType(card, reset = false) {
+        const type = card.querySelector(".question-type").value;
+
+        const optionsBlock = card.querySelector(".answer-options-block");
+        const acceptedBlock = card.querySelector(".accepted-answer-block");
+        const longAnswerBlock = card.querySelector(".long-answer-note");
+
+        const optionList = card.querySelector(".option-list");
+        const addOptionBtn = card.querySelector('[data-action="add-option"]');
+
+        optionsBlock.classList.add("d-none");
+        acceptedBlock.classList.add("d-none");
+        longAnswerBlock.classList.add("d-none");
+
+        if (type === "single_choice" || type === "multiple_choice") {
+            optionsBlock.classList.remove("d-none");
+            addOptionBtn.classList.remove("d-none");
+
+            if (reset || optionList.children.length === 0) {
+                optionList.innerHTML = "";
+                addOption(card);
+                addOption(card);
+            }
+
+            optionList.querySelectorAll(".correct-option").forEach(input => {
+                input.type =
+                    type === "multiple_choice" ? "checkbox" : "radio";
+                input.name = `correct_${card.dataset.index}`;
+            });
+        }
+
+        else if (type === "true_false") {
+            optionsBlock.classList.remove("d-none");
+            addOptionBtn.classList.add("d-none");
+
+            optionList.innerHTML = "";
+            addOption(card, "Так");
+            addOption(card, "Ні");
+        }
+
+        else if (type === "short_text") {
+            acceptedBlock.classList.remove("d-none");
+
+            if (reset) {
+                card.querySelector(".accepted-list").innerHTML = "";
+            }
+        }
+
+        else if (type === "long_text") {
+            longAnswerBlock.classList.remove("d-none");
+        }
+    }
+
+
+    // Створення нового запитання
+    function addQuestion() {
+        const index = questionCounter++;
+
+        const wrapper = document.createElement("div");
+
+        wrapper.innerHTML = questionTemplate.innerHTML.replaceAll(
+            "__INDEX__",
+            index
+        );
+
+        const card = wrapper.firstElementChild;
+
+        questionList.appendChild(card);
+
+        updateQuestionType(card);
+        updateQuestionNumbers();
+    }
+
+
+    // Додавання запитання
+    addQuestionBtn.addEventListener("click", addQuestion);
+
+
+    // Обробка кнопок усередині запитань
+    questionList.addEventListener("click", function (event) {
+
+        const button = event.target.closest("button[data-action]");
+
+        if (!button) return;
+
+        const card = button.closest(".question-card");
+        const action = button.dataset.action;
+
+        if (action === "remove-question") {
+            card.remove();
+            updateQuestionNumbers();
+        }
+
+        if (action === "add-option") {
+            addOption(card);
+        }
+
+        if (action === "add-accepted") {
+            addAcceptedAnswer(card);
+        }
+    });
+
+
+    // Зміна типу запитання
+    questionList.addEventListener("change", function (event) {
+
+        if (event.target.classList.contains("question-type")) {
+            updateQuestionType(event.target.closest(".question-card"), true);
+        }
+
+    });
+
+
+    // Таймер доступний лише для режиму "По одному запитанню"
+    function updateTimerVisibility() {
+        const isOneByOne = displayMode.value === "one_by_one";
+
+        timerBox.classList.toggle("d-none", !isOneByOne);
+        questionTimer.disabled = !isOneByOne;
+
+        if (!isOneByOne) {
+            questionTimer.value = "";
+        }
+    }
+
+    displayMode.addEventListener("change", updateTimerVisibility);
+    updateTimerVisibility();
+
+
+    // Перевірка та збирання даних запитань у JSON
+    quizForm.addEventListener("submit", function (event) {
+
+        const cards = questionList.querySelectorAll(".question-card");
+
+        if (cards.length === 0) {
+            event.preventDefault();
+            alert("Додай хоча б одне запитання.");
+            return;
+        }
+
+        const questions = [];
+        let error = "";
+
+        cards.forEach((card, index) => {
+
+            const text = card.querySelector(".question-text").value.trim();
+            const type = card.querySelector(".question-type").value;
+
+            const weight = card.querySelector(".question-weight").value;
+
+            if (!text) {
+                error = `Заповни текст запитання №${index + 1}.`;
+                return;
+            }
+
+            if (!weight || Number(weight) <= 0) {
+                error = `Вага запитання №${index + 1} має бути більшою за нуль.`;
+                return;
+            }
+
+            const options = Array.from(
+                card.querySelectorAll(".option-row")
+            ).map((row, optionIndex) => ({
+                text: row.querySelector(".option-text")?.value.trim() || "",
+                is_correct: row.querySelector(".correct-option")?.checked || false,
+                order: optionIndex + 1
+            })).filter(option => option.text !== "");
+
+            const acceptedAnswers = Array.from(
+                card.querySelectorAll(".accepted-text")
+            ).map(input => input.value.trim()).filter(Boolean);
+
+            if (
+                ["single_choice", "multiple_choice", "true_false"].includes(type)
+            ) {
+                if (options.length < 2) {
+                    error = `У запитанні №${index + 1} має бути щонайменше два варіанти.`;
+                    return;
+                }
+
+                const correctCount = options.filter(
+                    option => option.is_correct
+                ).length;
+
+                if (correctCount === 0) {
+                    error = `Познач правильну відповідь у запитанні №${index + 1}.`;
+                    return;
+                }
+
+                if (type !== "multiple_choice" && correctCount !== 1) {
+                    error = `У запитанні №${index + 1} має бути лише одна правильна відповідь.`;
+                    return;
+                }
+            }
+
+            questions.push({
+                text: text,
+                question_type: type,
+                weight: weight,
+                explanation: card.querySelector(".question-explanation").value.trim(),
+                case_sensitive: card.querySelector(".case-sensitive")?.checked || false,
+                order: index + 1,
+                options: options,
+                accepted_answers: acceptedAnswers
+            });
+
+        });
+
+        if (error) {
+            event.preventDefault();
+            alert(error);
+            return;
+        }
+
+        questionsJson.value = JSON.stringify(questions);
+    });
+
+
+    // Початкове запитання
+    addQuestion();
+
+});
+</script>
+
+{% endblock %}

@@ -80,7 +80,7 @@ class QuizViewsTests(TestCase):
         now = timezone.now()
         attempt = QuizAttempt.objects.create(quiz=self.quiz, user=self.other, question_started_at=now - timedelta(seconds=11))
         self.client.force_login(self.other)
-        with patch("main.views.timezone.now", return_value=now):
+        with patch("quiz-system.views.timezone.now", return_value=now):
             response = self.client.post(reverse("quiz_attempt", args=[attempt.pk]), {"question_index": "0", f"answer_{self.question.pk}": str(self.correct.pk)})
         self.assertRedirects(response, reverse("quiz_result", args=[attempt.pk]))
         attempt.refresh_from_db()

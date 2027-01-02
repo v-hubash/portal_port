@@ -15,15 +15,6 @@ class Topic(models.Model):
         return self.title
 
 
-class TopicListView(LoginRequiredMixin, ListView):
-    model = Topic
-    template_name = 'topic_list.html'
-    context_object_name = 'topics'
-
-    def get_queryset(self):
-        return Topic.objects.filter(author=self.request.user)
-
-
 class Comment(models.Model):
     topic = models.ForeignKey(Topic, on_delete=models.CASCADE, related_name='comments')
     author = models.ForeignKey(User, on_delete=models.CASCADE)

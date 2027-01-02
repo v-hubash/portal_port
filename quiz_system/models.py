@@ -53,6 +53,16 @@ class Quiz(models.Model):
         return self.title
 
 
+    class Meta:
+        permissions = [
+            ("publish_quiz", "Може публікувати тести"),
+            ("take_quiz", "Може проходити тести"),
+            ("view_quiz_results", "Може переглядати результати тестів"),
+            ("manage_quiz_access", "Може керувати доступом до тестів"),
+        ]
+
+
+
 class Question(models.Model):
     class QuestionType(models.TextChoices):
         SINGLE_CHOICE = "single_choice", "Одна правильна відповідь"
@@ -147,6 +157,13 @@ class QuizAttempt(models.Model):
         return f"{self.user} — {self.quiz.title}"
 
 
+    class Meta:
+        permissions = [
+            ("view_all_attempts", "Може переглядати спроби інших користувачів"),
+            ("reset_attempt", "Може скидати спроби проходження"),
+            ("view_attempt_identity", "Може переглядати особу учасника"),
+        ]
+
 class AttemptAnswer(models.Model):
     class ReviewStatus(models.TextChoices):
         AUTO_CHECKED = "auto_checked", "Перевірено автоматично"
@@ -186,3 +203,10 @@ class AttemptAnswer(models.Model):
 
     def __str__(self):
         return f"{self.attempt} — {self.question}"
+
+
+    class Meta:
+        permissions = [
+            ("review_answer", "Може перевіряти відповіді вручну"),
+            ("modify_answer_score", "Може змінювати оцінку відповіді"),
+        ]

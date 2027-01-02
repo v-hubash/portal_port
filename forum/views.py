@@ -6,10 +6,11 @@ from django.urls import reverse_lazy
 from django.views.generic import CreateView, ListView
 from .models import Topic, Comment
 from .forms import TopicForm, CommentForm
+from accounts.mixins import ModeratorRequiredMixin, AdminsRequiredMixin
 
 # Create your views here.
 
-class TopicCreateView(LoginRequiredMixin, CreateView):
+class TopicCreateView(ModeratorRequiredMixin, CreateView):
     model = Topic
     template_name = 'forum/topic_create.html'
     form_class = TopicForm

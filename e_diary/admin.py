@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from main.models import Grade, Lesson
+from e_diary.models import Grade, Lesson
 
 # Register your models here.
 admin.site.register(Lesson)

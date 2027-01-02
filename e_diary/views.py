@@ -1,11 +1,12 @@
-from django.db.models import Prefetch
+from django.db.models import Count, Prefetch
 from django.shortcuts import render
-from main.models import *
+from e_diary.models import *
 from collections import defaultdict
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required, user_passes_test
 from django.contrib.auth.models import User
 from django.db import transaction
+from accounts.roles import get_user_role, ROLE_TEACHER, ROLE_ADMIN
 
 from django.shortcuts import redirect
 
@@ -21,21 +22,38 @@ def lesson_grades(request, lesson_id):
     return render(request, 'e-diary/lesson_grades.html', {'grades': grades, 'lesson': lesson})
 
 @login_required
+@login_required
 def diary_menu(request):
-    lessons = (Lesson.objects
-               .select_related('lesson_teacher')
-               .prefetch_related(
-                   Prefetch(
-                       'lesson_grades',
-                       queryset=Grade.objects.filter(student=request.user).order_by('created_at'),
-                       to_attr='my_grades',
-                   )
-               )
-               .order_by('-lesson_date'))
+    role = get_user_role(request.user)
+    teacher = role == ROLE_TEACHER
+    admin = role == ROLE_ADMIN
 
-    return render(request, 'e-diary/diary_menu.html', {'lessons': lessons})
+    if teacher:
+        lessons = (Lesson.objects
+                   .filter(lesson_teacher=request.user)
+                   .annotate(grades_count=Count('lesson_grades'))
+                   .order_by('-lesson_date'))
+    elif admin:
+        lessons = Lesson.objects.none()
+    else:
+        lessons = (Lesson.objects
+                   .select_related('lesson_teacher')
+                   .prefetch_related(
+                       Prefetch(
+                           'lesson_grades',
+                           queryset=Grade.objects.filter(student=request.user).order_by('created_at'),
+                           to_attr='my_grades',
+                       )
+                   )
+                   .order_by('-lesson_date'))
+
+    return render(request, 'e-diary/diary_menu.html',
+                  {'lessons': lessons, 'is_teacher': teacher, 'is_admin': admin})
+def user_is_teacher(user):
+    return user.groups.filter(name='Вчителі').exists() or user.is_staff
 
 @login_required
+@user_passes_test(user_is_teacher)
 def teacher_diary(request):
     lessons = list(
         Lesson.objects
